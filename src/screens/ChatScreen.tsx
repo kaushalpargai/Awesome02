@@ -204,14 +204,7 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ navigation, route }) => {
   const renderMessage = ({ item }: { item: Message }) => {
     const isMe = item.sender === 'me';
     return (
-      <TouchableOpacity
-        activeOpacity={0.8}
-        onLongPress={() => {
-          setSelectedMessageId(item.id);
-          setPendingReaction(item.reaction || '');
-          setShowMessageOptions(true);
-        }}
-      >
+      <View>
         <View style={[styles.messageContainer, isMe ? styles.myMessage : styles.theirMessage]}>
           {item.type === 'text' && (
             <Text style={styles.messageText}>{item.content}</Text>
@@ -225,9 +218,20 @@ const ChatScreen: React.FC<ChatScreenProps> = ({ navigation, route }) => {
             </View>
           )}
           <Text style={styles.timestamp}>{item.timestamp}</Text>
-          {item.reaction && <Text style={styles.reactionBadge}>{item.reaction}</Text>}
         </View>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.reactionChip, !item.reaction && styles.reactionAddChip]}
+          onPress={() => {
+            setSelectedMessageId(item.id);
+            setPendingReaction(item.reaction || '');
+            setShowMessageOptions(true);
+          }}
+        >
+          <Text style={[styles.reactionChipText, !item.reaction && styles.reactionAddChipText]}>
+            {item.reaction || '😊'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -456,17 +460,46 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: '#E0E0E0',
   },
+  reactionChip: {
+    position: 'absolute',
+    right: -10 * scale,
+    bottom: -10 * scale,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12 * scale,
+    paddingHorizontal: 6 * scale,
+    paddingVertical: 2 * scale,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: '#E0E0E0',
+    zIndex: 1,
+    elevation: 1,
+  },
+  reactionChipText: {
+    fontSize: 12 * scale,
+    color: '#000',
+  },
+  reactionAddChip: {
+    opacity: 0.7,
+  },
+  reactionAddChipText: {
+    color: '#888',
+  },
   emojiInput: {
     marginTop: 8 * scale,
     marginBottom: 8 * scale,
-    height: 44 * scale,
-    borderWidth: StyleSheet.hairlineWidth,
+    height: 64 * scale,
+    minHeight: 64 * scale,
+    borderWidth: 1,
     borderColor: '#E0E0E0',
-    borderRadius: 8 * scale,
+    borderRadius: 12 * scale,
     paddingHorizontal: 12 * scale,
-    fontSize: 24 * scale,
+    paddingVertical: 8 * scale,
+    fontSize: 36 * scale,
+    lineHeight: 44 * scale,
     textAlign: 'center',
-    backgroundColor: '#F7F7F7',
+    textAlignVertical: 'center',
+    backgroundColor: '#FFFFFF',
+    alignSelf: 'center',
+    width: 96 * scale,
   },
   emojiLabel: {
     fontSize: 14 * scale,
